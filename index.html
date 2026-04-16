@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VaultVote — Secure Online Voting</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- ═══════════════════ LANDING PAGE ═══════════════════ -->
+  <div id="page-landing" class="page active">
+    <div class="landing-grid">
+      <div class="landing-left">
+        <div class="brand-mark">
+          <span class="brand-icon">⬡</span>
+          <span class="brand-name">VaultVote</span>
+        </div>
+        <div class="landing-hero">
+          <div class="hero-tag">2025 General Elections</div>
+          <h1 class="hero-title">Your Voice.<br/><em>Secured.</em></h1>
+          <p class="hero-sub">Cryptographically authenticated. Tamper-proof. Every vote sealed with integrity.</p>
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="showPage('page-login')">Cast My Vote</button>
+            <button class="btn-ghost" onclick="showPage('page-register')">New Voter? Register</button>
+          </div>
+        </div>
+        <div class="trust-badges">
+          <div class="badge"><span class="badge-icon">🔐</span><span>256-bit Encrypted</span></div>
+          <div class="badge"><span class="badge-icon">🛡️</span><span>Tamper-Proof</span></div>
+          <div class="badge"><span class="badge-icon">✅</span><span>One Voter, One Vote</span></div>
+        </div>
+      </div>
+      <div class="landing-right">
+        <div class="deco-panel">
+          <div class="deco-circle c1"></div>
+          <div class="deco-circle c2"></div>
+          <div class="deco-circle c3"></div>
+          <div class="stats-card">
+            <div class="stat"><span class="stat-num" id="live-voters">0</span><span class="stat-label">Registered Voters</span></div>
+            <div class="stat-divider"></div>
+            <div class="stat"><span class="stat-num" id="live-votes">0</span><span class="stat-label">Votes Cast</span></div>
+            <div class="stat-divider"></div>
+            <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Verified Secure</span></div>
+          </div>
+          <div class="integrity-bar">
+            <span class="integrity-label">System Integrity</span>
+            <div class="bar-track"><div class="bar-fill" id="integrity-fill"></div></div>
+            <span class="integrity-pct">100%</span>
+          </div>
+          <div class="hash-display">
+            <span class="hash-label">CHAIN HASH</span>
+            <span class="hash-val" id="chain-hash">Loading...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ REGISTER PAGE ═══════════════════ -->
+  <div id="page-register" class="page">
+    <div class="auth-wrap">
+      <button class="back-btn" onclick="showPage('page-landing')">← Back</button>
+      <div class="auth-card">
+        <div class="auth-header">
+          <span class="auth-icon">🗳️</span>
+          <h2>Voter Registration</h2>
+          <p>Create your secure voter account</p>
+        </div>
+        <div class="step-bar">
+          <div class="step active" id="reg-step-1-ind">01 Identity</div>
+          <div class="step-line"></div>
+          <div class="step" id="reg-step-2-ind">02 Security</div>
+          <div class="step-line"></div>
+          <div class="step" id="reg-step-3-ind">03 Verify</div>
+        </div>
+
+        <!-- Step 1 -->
+        <div id="reg-step-1" class="step-content active">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="reg-name" placeholder="e.g. Priya Sharma" autocomplete="off"/>
+            <span class="field-error" id="err-reg-name"></span>
+          </div>
+          <div class="form-group">
+            <label>National Voter ID</label>
+            <input type="text" id="reg-vid" placeholder="e.g. VTR-2025-XXXXX" autocomplete="off"/>
+            <span class="field-error" id="err-reg-vid"></span>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="reg-email" placeholder="you@example.com"/>
+            <span class="field-error" id="err-reg-email"></span>
+          </div>
+          <button class="btn-primary full" onclick="regStep1()">Continue →</button>
+        </div>
+
+        <!-- Step 2 -->
+        <div id="reg-step-2" class="step-content">
+          <div class="form-group">
+            <label>Create Password</label>
+            <div class="pwd-wrap">
+              <input type="password" id="reg-pwd" placeholder="Minimum 8 characters"/>
+              <button class="eye-btn" onclick="togglePwd('reg-pwd',this)">👁</button>
+            </div>
+            <div class="pwd-strength" id="pwd-strength">
+              <div class="strength-bar"><div id="sb1"></div><div id="sb2"></div><div id="sb3"></div><div id="sb4"></div></div>
+              <span id="pwd-strength-label">Enter password</span>
+            </div>
+            <span class="field-error" id="err-reg-pwd"></span>
+          </div>
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <div class="pwd-wrap">
+              <input type="password" id="reg-cpwd" placeholder="Re-enter password"/>
+              <button class="eye-btn" onclick="togglePwd('reg-cpwd',this)">👁</button>
+            </div>
+            <span class="field-error" id="err-reg-cpwd"></span>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="agree-terms"/>
+            <label for="agree-terms">I agree to the <a href="#" class="link">Terms of Voting</a> and confirm this is my first registration.</label>
+          </div>
+          <div class="btn-row">
+            <button class="btn-ghost" onclick="goRegStep(1)">← Back</button>
+            <button class="btn-primary" onclick="regStep2()">Continue →</button>
+          </div>
+        </div>
+
+        <!-- Step 3 — OTP -->
+        <div id="reg-step-3" class="step-content">
+          <div class="otp-info">
+            <div class="otp-icon">📧</div>
+            <p>A 6-digit verification code has been sent to<br/><strong id="otp-email-display"></strong></p>
+          </div>
+          <div class="otp-boxes" id="reg-otp-boxes">
+            <input type="text" maxlength="1" class="otp-box" oninput="otpMove(this,1,'reg')"/>
+            <input type="text" maxlength="1" class="otp-box" oninput="otpMove(this,2,'reg')"/>
+            <input type="text" maxlength="1" class="otp-box" oninput="otpMove(this,3,'reg')"/>
+            <input type="text" maxlength="1" class="otp-box" oninput="otpMove(this,4,'reg')"/>
+            <input type="text" maxlength="1" class="otp-box" oninput="otpMove(this,5,'reg')"/>
+            <input type="text" maxlength="1" class="otp-box" oninput="otpMove(this,6,'reg')"/>
+          </div>
+          <div class="otp-hint">
+            <span>Didn't receive it? </span>
+            <button class="link-btn" id="resend-btn" onclick="resendOTP()">Resend OTP</button>
+            <span id="resend-timer"></span>
+          </div>
+          <div class="btn-row">
+            <button class="btn-ghost" onclick="goRegStep(2)">← Back</button>
+            <button class="btn-primary" onclick="verifyRegOTP()">Verify & Register</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ LOGIN PAGE ═══════════════════ -->
+  <div id="page-login" class="page">
+    <div class="auth-wrap">
+      <button class="back-btn" onclick="showPage('page-landing')">← Back</button>
+      <div class="auth-card">
+        <div class="auth-header">
+          <span class="auth-icon">🔐</span>
+          <h2>Voter Login</h2>
+          <p>Authenticate to access the voting booth</p>
+        </div>
+        <div class="form-group">
+          <label>Voter ID</label>
+          <input type="text" id="login-vid" placeholder="Your Voter ID" autocomplete="off"/>
+          <span class="field-error" id="err-login-vid"></span>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="pwd-wrap">
+            <input type="password" id="login-pwd" placeholder="Your password"/>
+            <button class="eye-btn" onclick="togglePwd('login-pwd',this)">👁</button>
+          </div>
+          <span class="field-error" id="err-login-pwd"></span>
+        </div>
+        <div class="captcha-box" id="captcha-box">
+          <span class="captcha-label">Security Check</span>
+          <div class="captcha-challenge">
+            <span id="captcha-q"></span>
+            <input type="number" id="captcha-ans" placeholder="Answer"/>
+          </div>
+          <span class="field-error" id="err-captcha"></span>
+        </div>
+        <div class="login-attempts" id="attempt-warning"></div>
+        <button class="btn-primary full" onclick="loginUser()">Login Securely</button>
+        <p class="auth-switch">New voter? <a href="#" class="link" onclick="showPage('page-register')">Register here</a></p>
+      </div>
+      <div class="security-note">
+        <span>🔒</span> Your connection is encrypted end-to-end. Never share your credentials.
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ VOTING BOOTH ═══════════════════ -->
+  <div id="page-vote" class="page">
+    <div class="booth-wrap">
+      <div class="booth-header">
+        <div class="booth-brand"><span>⬡</span> VaultVote</div>
+        <div class="booth-voter-info">
+          <span class="voter-chip">🗳️ <span id="booth-voter-name">Voter</span></span>
+          <span class="session-timer" id="session-timer">Session: 10:00</span>
+        </div>
+        <button class="btn-logout" onclick="logoutUser()">Logout</button>
+      </div>
+
+      <div class="booth-body">
+        <div class="election-title">
+          <div class="election-badge">OFFICIAL BALLOT</div>
+          <h2>General Elections 2025</h2>
+          <p>Select ONE candidate to cast your vote. This action is irreversible.</p>
+        </div>
+
+        <div class="candidates-grid" id="candidates-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="vote-confirmation-bar" id="vote-bar" style="display:none">
+          <div class="selected-candidate" id="selected-info"></div>
+          <button class="btn-cast" onclick="openConfirmModal()">Cast Vote →</button>
+        </div>
+      </div>
+
+      <div class="booth-footer">
+        <div class="integrity-strip">
+          <span>🛡️ Ballot integrity verified</span>
+          <span class="sep">|</span>
+          <span>Session ID: <code id="session-id-display"></code></span>
+          <span class="sep">|</span>
+          <span>Encrypted with AES-256</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ CONFIRM MODAL ═══════════════════ -->
+  <div id="modal-confirm" class="modal-overlay" style="display:none">
+    <div class="modal-card">
+      <div class="modal-icon">⚠️</div>
+      <h3>Confirm Your Vote</h3>
+      <p>You are about to cast your vote for:</p>
+      <div class="modal-candidate" id="modal-candidate-name"></div>
+      <p class="modal-warning">This action is <strong>permanent and cannot be undone.</strong> Each voter may cast exactly one vote.</p>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeConfirmModal()">Cancel</button>
+        <button class="btn-primary" onclick="castVote()">Confirm Vote</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ SUCCESS PAGE ═══════════════════ -->
+  <div id="page-success" class="page">
+    <div class="success-wrap">
+      <div class="success-card">
+        <div class="success-anim">
+          <div class="checkmark-circle">
+            <svg viewBox="0 0 52 52" class="checkmark-svg">
+              <circle cx="26" cy="26" r="25" fill="none" class="checkmark-circle-path"/>
+              <path fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" class="checkmark-check"/>
+            </svg>
+          </div>
+        </div>
+        <h2>Vote Cast Successfully!</h2>
+        <p>Your vote has been securely recorded and sealed.</p>
+        <div class="receipt-card">
+          <div class="receipt-header">VOTE RECEIPT</div>
+          <div class="receipt-row"><span>Voter ID</span><span id="receipt-vid"></span></div>
+          <div class="receipt-row"><span>Voted For</span><span id="receipt-candidate"></span></div>
+          <div class="receipt-row"><span>Timestamp</span><span id="receipt-time"></span></div>
+          <div class="receipt-row"><span>Vote Hash</span><span id="receipt-hash" class="mono-sm"></span></div>
+          <div class="receipt-row"><span>Status</span><span class="verified-badge">✓ Verified</span></div>
+        </div>
+        <p class="receipt-note">Save your Vote Hash as proof. You can verify your vote at any time.</p>
+        <div class="success-actions">
+          <button class="btn-primary" onclick="showPage('page-results')">View Results</button>
+          <button class="btn-ghost" onclick="printReceipt()">🖨️ Save Receipt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ RESULTS PAGE ═══════════════════ -->
+  <div id="page-results" class="page">
+    <div class="results-wrap">
+      <div class="results-header">
+        <button class="back-btn" onclick="showPage('page-landing')">← Home</button>
+        <div class="results-title">
+          <h2>Live Election Results</h2>
+          <p>General Elections 2025 — Real-time tally</p>
+        </div>
+        <div class="results-meta">
+          <span>Total Votes: <strong id="total-votes-display">0</strong></span>
+        </div>
+      </div>
+      <div class="results-grid" id="results-grid">
+        <!-- Populated by JS -->
+      </div>
+      <div class="audit-trail">
+        <h3>🔗 Blockchain Audit Trail</h3>
+        <p>All votes are cryptographically chained. Each entry below represents a sealed block.</p>
+        <div class="audit-log" id="audit-log">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ TOAST ═══════════════════ -->
+  <div id="toast" class="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
